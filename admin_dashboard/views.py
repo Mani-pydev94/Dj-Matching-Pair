@@ -62,7 +62,9 @@ def dashboard(request):
 
 @dashboard_access
 def users(request):
-    queryset = User.objects.select_related('profile').prefetch_related('groups').order_by('-created_at')
+    queryset = User.objects.select_related('profile').prefetch_related('groups').order_by(
+        '-created_at', '-id',
+    )
     term = request.GET.get('q', '').strip()
     if term:
         queryset = queryset.filter(
@@ -76,7 +78,23 @@ def users(request):
     elif status == 'inactive':
         queryset = queryset.filter(is_active=False)
     page = Paginator(queryset, 20).get_page(request.GET.get('page'))
-    return render(request, 'admin_dashboard/users.html', _context(request, page=page, query=term))
+    query_params = request.GET.copy()
+    previous_page_url = None
+    next_page_url = None
+    if page.has_previous():
+        query_params['page'] = page.previous_page_number()
+        previous_page_url = f'{request.path}?{query_params.urlencode()}'
+    if page.has_next():
+        query_params['page'] = page.next_page_number()
+        next_page_url = f'{request.path}?{query_params.urlencode()}'
+    return render(request, 'admin_dashboard/users.html', _context(
+        request,
+        page=page,
+        query=term,
+        status=status or '',
+        previous_page_url=previous_page_url,
+        next_page_url=next_page_url,
+    ))
 
 
 @dashboard_access

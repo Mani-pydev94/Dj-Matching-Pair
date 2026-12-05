@@ -12,6 +12,34 @@ from admin_dashboard.views import _parse_questionnaire_workbook
 from questionnaire.models import Question, QuestionOption, QuestionnaireCategory
 
 
+class UserPaginationTests(TestCase):
+    def setUp(self):
+        admin = User.objects.create_user(
+            email='pagination-admin@example.com',
+            password='Strong-password-123',
+            is_staff=True,
+        )
+        self.client.force_login(admin)
+        for index in range(25):
+            User.objects.create_user(
+                email=f'pagination-user-{index:02d}@example.com',
+                password='Strong-password-123',
+            )
+
+    def test_user_pages_navigate_and_preserve_filters(self):
+        first_page = self.client.get('/admin-dashboard/users/?q=&status=active')
+
+        self.assertEqual(first_page.context['page'].number, 1)
+        self.assertIn('status=active', first_page.context['next_page_url'])
+        second_page = self.client.get(first_page.context['next_page_url'])
+
+        self.assertEqual(second_page.context['page'].number, 2)
+        self.assertEqual(len(second_page.context['page'].object_list), 6)
+        self.assertIn('status=active', second_page.context['previous_page_url'])
+        self.assertContains(second_page, 'Page 2 of 2')
+        self.assertContains(second_page, 'Previous')
+
+
 class QuestionnaireAdminTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(
