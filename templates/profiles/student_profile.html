@@ -104,13 +104,13 @@
     <main class="pp-page">
       {% if compatibility %}
         <section class="pp-hero">
-          <span class="pp-pill">👤 You&nbsp; + &nbsp;🎭 Anonymous match</span>
+          <span class="pp-pill">{% if student.is_demo %}Sample profile · not monitored{% else %}👤 You&nbsp; + &nbsp;🎭 Anonymous match{% endif %}</span>
           {% if click_story %}
             <h2 class="pp-duo-title"><span id="duo-emoji" aria-hidden="true">{{ click_story.duo_emoji }}</span><span id="duo-name-label">{{ click_story.duo_name }}</span></h2>
           {% endif %}
-          <div class="pp-ring" role="img" aria-label="Overall similarity score: {{ compatibility.overall_score }} percent" style="--score:{{ compatibility.overall_score }}%">
+          <div class="pp-ring" role="img" aria-label="Match score: {{ preview_match_score }} percent" style="--score:{{ preview_match_score }}%">
             <div class="ring-inner">
-              <span class="pp-score">{{ compatibility.overall_score }}%</span>
+              <span class="pp-score">{{ preview_match_score }}%</span>
               <span class="pp-score-cap">match</span>
             </div>
           </div>
@@ -248,7 +248,7 @@
         {% if profile.photo %}<img class="avatar" src="{{ profile.photo.url }}" alt="{{ display_name }}">{% else %}<div class="placeholder">{{ student.first_name|default:student.email|slice:":1"|upper }}</div>{% endif %}
         <h2>{{ display_name }}</h2>
         <div class="sub">{% if profile.university %}<span>{{ profile.university }}</span>{% else %}<span>Campus Connect student</span>{% endif %}{% if profile.city %}<span>· {{ profile.city }}</span>{% endif %}</div>
-        <div class="tags">{% if profile.major %}<span class="tag">{{ profile.major }}</span>{% endif %}{% if profile.year %}<span class="tag">{{ profile.year }}</span>{% endif %}{% if profile.age %}<span class="tag">{{ profile.age }} years</span>{% endif %}</div>
+        <div class="tags">{% if student.is_demo %}<span class="tag">Sample profile · not monitored</span>{% endif %}{% if profile.major %}<span class="tag">{{ profile.major }}</span>{% endif %}{% if profile.year %}<span class="tag">{{ profile.year }}</span>{% endif %}{% if profile.age %}<span class="tag">{{ profile.age }} years</span>{% endif %}</div>
         {% if match %}<div class="match">✦ {{ match.compatibility_score|floatformat:0 }}% compatible with you</div>{% endif %}
         <div class="actions"><a class="btn primary" href="{% url 'chat_conversation' student.id %}">Message</a>{% if connection %}<button id="cancel-connection" class="btn secondary" data-connection="{{ connection.id }}">Cancel connection</button>{% endif %}</div>
       </section>

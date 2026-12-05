@@ -146,6 +146,32 @@ class ProfileAPITests(TestCase):
         response = self.client.get(f'/profiles/{self.other.id}/')
         self.assertContains(response, 'Other Student')
 
+    def test_private_profile_preview_uses_the_same_score_as_explore_matches(self):
+        self.user.profile.is_public = True
+        self.user.profile.university = 'Campus University'
+        self.user.profile.city = 'Bengaluru'
+        self.user.profile.interests = 'Music, hiking'
+        self.user.profile.save()
+        self.other.profile.is_public = True
+        self.other.profile.university = 'Campus University'
+        self.other.profile.city = 'Bengaluru'
+        self.other.profile.interests = 'Music, hiking'
+        self.other.profile.save()
+        self.client.force_authenticate(self.user)
+
+        matches_response = self.client.get('/api/matches/?min_score=10')
+        expected_score = next(
+            item['overall_score']
+            for item in matches_response.data['results']
+            if item['user_id'] == self.other.id
+        )
+
+        self.client.force_login(self.user)
+        profile_response = self.client.get(f'/profiles/{self.other.id}/')
+
+        self.assertEqual(profile_response.context['preview_match_score'], expected_score)
+        self.assertContains(profile_response, f'aria-label="Match score: {expected_score} percent"')
+
     def test_ai_story_refresh_removes_previous_generated_lines(self):
         self.other.profile.is_public = True
         self.other.profile.save(update_fields=('is_public',))

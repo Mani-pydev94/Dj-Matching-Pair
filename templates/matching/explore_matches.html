@@ -82,7 +82,8 @@ function renderMatches() {
   results.innerHTML = matches.map(match => {
     const isConnected = ['ACCEPTED', 'CONNECTED'].includes(match.connection_status) && !match.is_private;
     const photo = isConnected && match.profile_photo ? `<img class="avatar" src="${escapeHtml(match.profile_photo)}" alt="">` : `<div class="avatar-placeholder private-avatar">🔒</div>`;
-    const tags = isConnected ? (match.shared_interests || []).slice(0, 4).map(item => `<span class="tag">${escapeHtml(item)}</span>`).join('') : '<span class="tag">Private profile</span><span class="tag">Details hidden</span>';
+    const demoTag = match.is_demo ? '<span class="tag">Demo profile · not monitored</span>' : '';
+    const tags = (isConnected ? (match.shared_interests || []).slice(0, 4).map(item => `<span class="tag">${escapeHtml(item)}</span>`).join('') : '<span class="tag">Private profile</span><span class="tag">Details hidden</span>') + demoTag;
     const score = `<span class="score">${escapeHtml(match.overall_score)}%<small>MATCH</small></span>`;
     let action = '';
     if (match.connection_status === 'NONE' || match.connection_status === 'DECLINED') action = `<button class="btn primary connect" data-user="${escapeHtml(match.user_id)}">Connect</button>`;

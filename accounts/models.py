@@ -43,6 +43,7 @@ class User(AbstractUser):
     first_name = models.CharField('First Name', max_length=150, blank=True)
     last_name = models.CharField('Last Name', max_length=150, blank=True)
     is_verified = models.BooleanField('Verified', default=False)
+    is_demo = models.BooleanField('Demo account', default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

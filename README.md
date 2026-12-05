@@ -28,6 +28,33 @@ Create an administrator account with:
 python manage.py createsuperuser
 ```
 
+## Synthetic Demo Profiles
+
+On a fresh database, seed the questionnaire before creating synthetic profiles.
+The `--replace` option deletes existing questions and their saved answers; do
+not run it against a live database with user responses.
+
+```bash
+python manage.py seed_questionnaire --replace
+python manage.py seed_demo_data --count 20 --seed 42
+```
+
+Demo accounts are marked in the app, use reserved/non-deliverable email
+addresses where generated, and have unusable passwords. They cannot sign in or
+respond to connection requests. These commands are manual and do not run during
+signup or application startup.
+
+To remove only marked demo accounts, first preview the deletion and back up the
+database, then explicitly confirm:
+
+```bash
+python manage.py delete_demo_users
+python manage.py delete_demo_users --confirm
+```
+
+Deletion also removes records related to those accounts, such as questionnaire
+responses, connections, messages, and community/event memberships.
+
 Google authentication is intentionally disabled for now. It can be added later
 without changing the existing profile data.
 

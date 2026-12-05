@@ -60,6 +60,7 @@ class MatchesAPIView(APIView):
             }
             results.append({
                 'user_id': student.id,
+                'is_demo': student.is_demo,
                 'display_name': (
                     student.get_full_name() or student.email
                     if full_profile else '??? ???'

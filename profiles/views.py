@@ -9,6 +9,7 @@ from django.shortcuts import redirect, render
 from matching.models import Match
 from matching.compatibility import calculate_compatibility_analysis
 from matching.click_story import build_click_story
+from matching.services import score_match
 from connections.models import Connection
 from questionnaire.vibe import get_vibe_card
 from django.db.models import Q
@@ -84,12 +85,15 @@ def student_profile(request, user_id):
     is_private_preview = student != request.user and not is_connected
     visible_profile = profile
     compatibility = None
+    preview_match_score = None
     if is_private_preview:
         compatibility = (
             calculate_compatibility_analysis(request.user, student)
             if profile.is_public
             else None
         )
+        if compatibility:
+            preview_match_score = score_match(request.user, student)['overall_score']
         visible_profile = copy(profile)
         for field in ('photo', 'age', 'city', 'gender', 'languages', 'bio', 'university', 'major', 'year', 'interests'):
             setattr(visible_profile, field, '' if field != 'photo' else None)
@@ -121,6 +125,7 @@ def student_profile(request, user_id):
         ),
         'profile': visible_profile,
         'compatibility': compatibility,
+        'preview_match_score': preview_match_score,
         'click_story': click_story,
         'match': match,
         'insight': insight,
