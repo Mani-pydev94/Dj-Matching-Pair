@@ -12,6 +12,9 @@ def landing_view(request):
 def privacy_policy_view(request):
     return render(request, 'pages/privacy_policy.html')
 
+def child_safety_view(request):
+    return render(request, 'pages/child_safety.html')
+
 @login_required
 def home_view(request):
     profile_pct = get_profile_completion(request.user)
@@ -91,4 +94,5 @@ urlpatterns = [
     path('', landing_view, name='landing'),
     path('home/', home_view, name='home'),
     path('privacy/', privacy_policy_view, name='privacy_policy'),
+    path('child-safety/', child_safety_view, name='child_safety'),
 ]
